@@ -23,10 +23,10 @@ def money(v):
 
 def price_value(raw):
     if raw is None: return None
-    s = str(raw).replace("\\xa0", " ").strip()
-    m = re.search(r"(\\d[\\d.\\s]*)(?:,(\\d{2})|\\.(\\d{2}))?\\s*(?:€|EUR)?", s)
+    s = str(raw).replace("\xa0", " ").strip()
+    m = re.search(r"(\d[\d.\s]*)(?:,(\d{2})|\.(\d{2}))?\s*(?:€|EUR)?", s)
     if not m: return None
-    whole = re.sub(r"[.\\s]", "", m.group(1))
+    whole = re.sub(r"[.\s]", "", m.group(1))
     dec = m.group(2) or m.group(3) or "00"
     try:
         n = float(whole + "." + dec)
@@ -109,13 +109,13 @@ def main():
         if qualifying:
             signature = f"{item['price']:.2f}"
             if seen.get(key) != signature:
-                alerts.append(f"🎮 PS5 CON LECTOR DISPONIBLE\\n{p['name']}\\nTienda: {p['store']}\\nPrecio: {money(item['price'])}\\n{p['url']}")
+                alerts.append(f"🎮 PS5 CON LECTOR DISPONIBLE\n{p['name']}\nTienda: {p['store']}\nPrecio: {money(item['price'])}\n{p['url']}")
                 seen[key] = signature
         elif not item["in_stock"]:
             seen.pop(key, None)
         time.sleep(1.2)
     if alerts:
-        send("\\n\\n".join(alerts))
+        send("\n\n".join(alerts))
     (ROOT / "data").mkdir(exist_ok=True)
     STATE_PATH.write_text(json.dumps({"seen": seen, "last_check": datetime.now(timezone.utc).isoformat(), "last_results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Comprobados: {len(results)} | avisos enviados: {len(alerts)}")
