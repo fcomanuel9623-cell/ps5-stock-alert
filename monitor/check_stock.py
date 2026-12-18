@@ -27,12 +27,18 @@ def price_value(raw):
         n = float(raw)
         return round(n, 2) if 20 <= n <= 3000 else None
     s = str(raw).replace("\xa0", " ").strip()
-    m = re.search(r"(\d[\d.\s]*)(?:,(\d{2})|(\.(\d{2})))?\s*(?:€|EUR)?", s)
-    if not m: return None
-    whole = re.sub(r"[.\s]", "", m.group(1))
-    dec = m.group(2) or m.group(4) or "00"
+    s = re.sub(r"[^0-9,.]", "", s)
+    if not s: return None
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "," in s:
+        s = s.replace(",", ".")
+    elif "." in s:
+        tail = s.rsplit(".", 1)[-1]
+        if len(tail) == 3:
+            s = s.replace(".", "")
     try:
-        n = float(whole + "." + dec)
+        n = float(s)
         return round(n, 2) if 20 <= n <= 3000 else None
     except ValueError: return None
 
