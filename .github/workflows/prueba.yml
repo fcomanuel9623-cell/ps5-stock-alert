@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: ps5-stock-monitor
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   monitor:
@@ -30,9 +30,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Instalar dependencias
-        run: pip install requests beautifulsoup4
+        run: pip install --disable-pip-version-check -r requirements.txt
 
       - name: Detectar chat privado y comprobar stock
         env:
