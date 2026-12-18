@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: ps5-stock-monitor
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   monitor:
