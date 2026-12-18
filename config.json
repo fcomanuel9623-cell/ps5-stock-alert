@@ -52,17 +52,6 @@
       ]
     },
     {
-      "id": "ps5-disc-alcampo",
-      "name": "PS5 Slim Chassis E con lector (1 TB)",
-      "store": "Alcampo",
-      "url": "https://www.compraonline.alcampo.es/products/consola-ps5-slim-chassis-e-con-lector-1tb-playstation/953931",
-      "price_selectors": [
-        "[data-testid='price']",
-        ".price",
-        "[class*='price']"
-      ]
-    },
-    {
       "id": "ps5-pack-pccomponentes-juegos",
       "name": "PS5 Slim con lector + Marvel's Lobezno + Spider-Man 2",
       "store": "PcComponentes",
@@ -70,6 +59,36 @@
       "price_selectors": [
         "#pdp-price-current-integer",
         "[data-e2e='price-container']"
+      ]
+    },
+    {
+      "id": "ps5-disc-elcorteingles",
+      "name": "PS5 con lector Chasis E 1 TB",
+      "store": "El Corte Inglés",
+      "url": "https://www.elcorteingles.es/videojuegos/A200069098-consola-playstation-5-chasis-e-1tb/",
+      "price_selectors": [
+        "[class*='price']",
+        "[data-testid*='price']"
+      ]
+    },
+    {
+      "id": "ps5-disc-playstation-direct",
+      "name": "PS5 con lector 1 TB",
+      "store": "PlayStation Direct",
+      "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-console-1-tb",
+      "price_selectors": [
+        "[class*='price']",
+        "[data-testid*='price']"
+      ]
+    },
+    {
+      "id": "ps5-pack-todoconsolas-2-dualsense",
+      "name": "PS5 Slim con lector + 2 mandos DualSense (nuevo)",
+      "store": "TodoConsolas",
+      "url": "https://www.todoconsolas.com/consolas-ps5/188929-ps5_slim_chassis_e_con_lector___2_dualsense_251333-711719022404.html",
+      "price_selectors": [
+        "[itemprop='price']",
+        "[class*='price']"
       ]
     }
   ]
