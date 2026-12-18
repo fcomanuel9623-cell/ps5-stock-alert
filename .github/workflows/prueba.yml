@@ -48,10 +48,10 @@ jobs:
           echo "TELEGRAM_CHAT_ID=$CHAT_ID" >> "$GITHUB_ENV"
           export TELEGRAM_BOT_TOKEN="$TOKEN"
           export TELEGRAM_CHAT_ID="$CHAT_ID"
-          for i in 1 2 3 4 5; do
-            echo "=== Comprobación $i/5 ==="
+          for i in 1 2 3 4 5 6; do
+            echo "=== Comprobación $i/6 ==="
             python monitor/check_stock.py
-            if [ "$i" -lt 5 ]; then sleep 45; fi
+            if [ "$i" -lt 6 ]; then sleep 55; fi
           done
 
       - name: Guardar estado antirrepeticiones
