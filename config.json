@@ -90,6 +90,26 @@
         "[itemprop='price']",
         "[class*='price']"
       ]
+    },
+    {
+      "id": "ps5-pack-carrefour-2-dualsense",
+      "name": "PS5 con lector + 2º mando DualSense",
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/consola-playstation-5-estandar-e-1tb-2-mando-dualsense-blanco/VC4A-32254502/p",
+      "price_selectors": [
+        "[itemprop='price']",
+        "[class*='price']"
+      ]
+    },
+    {
+      "id": "ps5-pack-xtralife-fortnite",
+      "name": "PS5 con lector + pack Fortnite",
+      "store": "Xtralife",
+      "url": "https://www.xtralife.com/producto/consola-ps5-pack-fortnite-ps5-chassis-e/107564",
+      "price_selectors": [
+        "[itemprop='price']",
+        "[class*='price']"
+      ]
     }
   ],
   "aggregators": [
@@ -106,6 +126,7 @@
         "PcComponentes",
         "TodoConsolas",
         "GAME",
+        "Xtralife",
         "Xtralife"
       ]
     },
@@ -122,7 +143,8 @@
         "TodoConsolas",
         "GAME",
         "Fnac",
-        "Wakkap"
+        "Wakkap",
+        "Xtralife"
       ]
     }
   ]
