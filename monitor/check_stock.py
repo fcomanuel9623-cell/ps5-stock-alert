@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -104,21 +104,19 @@ def aggregator_rows(source):
         if heading is None:
             raise ValueError("No se encontró la sección PS5 con lector")
         candidates = []
-        for tag in heading.find_all_next(["tr", "li", "p"]):
-            # Stop at the next major model heading to avoid Digital / Pro sections.
-            nxt = tag.find_previous(["h1", "h2", "h3", "h4"])
-            if nxt is not None and nxt is not heading and nxt.find_next(["h1", "h2", "h3", "h4"]) is not None:
-                if "ps5 con lector" not in nxt.get_text(" ", strip=True).lower():
-                    break
+        for tag in heading.next_elements:
+            if isinstance(tag, Tag) and tag.name in ["h1", "h2", "h3", "h4"] and tag is not heading:
+                break
+            if not isinstance(tag, Tag) or tag.name not in ("tr", "li"):
+                continue
             row = tag.get_text(" ", strip=True)
             low = row.lower()
             if not row: continue
             store = next((s for s in source.get("stores", []) if s.lower() in low), None)
             if not store: continue
-            # Explicit availability phrase required; negative status always wins.
             if any(x in low for x in NEGATIVE): continue
             if not any(x in low for x in POSITIVE): continue
-            price_match = re.search(r"(?:\d{1,3}(?:\.\d{3})*|\d+)[,.]\d{2}\s*€|\d{2,4}\s*€", row)
+            price_match = re.search(r"(?:\\d{1,3}(?:\\.\\d{3})*|\\d+)[,.]\\d{2}\\s*€|\\d{2,4}\\s*€", row)
             price = price_value(price_match.group(0)) if price_match else None
             if price is not None and price <= MAX_PRICE:
                 candidates.append({"store": store, "price": price, "source": source["name"], "row": row})
