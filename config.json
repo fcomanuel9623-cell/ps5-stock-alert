@@ -40,6 +40,36 @@
         ".userPrice",
         ".f-priceBox-price"
       ]
+    },
+    {
+      "id": "ps5-pack-game-dualsense",
+      "name": "PS5 Slim con lector + mando DualSense extra",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-mando-inalambrico-dualsense-blanco/233410",
+      "price_selectors": [
+        ".buy-block__price",
+        ".product-price"
+      ]
+    },
+    {
+      "id": "ps5-pack-game-2mandos",
+      "name": "PS5 con lector + 2 mandos DualSense",
+      "store": "GAME",
+      "url": "https://www.game.es/hardware/consola/playstation-5/playstation-5-1tb-dos-dualsense-inalambricos-dualsense/252968",
+      "price_selectors": [
+        ".buy-block__price",
+        ".product-price"
+      ]
+    },
+    {
+      "id": "ps5-pack-pccomponentes-juegos",
+      "name": "PS5 Slim con lector + Marvel's Lobezno + Spider-Man 2",
+      "store": "PcComponentes",
+      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e-plus-marvels-lobezno-plus-marvels-spider-man-2",
+      "price_selectors": [
+        "#pdp-price-current-integer",
+        "[data-e2e='price-container']"
+      ]
     }
   ]
 }
