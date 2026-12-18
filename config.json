@@ -52,13 +52,14 @@
       ]
     },
     {
-      "id": "ps5-pack-game-2mandos",
-      "name": "PS5 con lector + 2 mandos DualSense",
-      "store": "GAME",
-      "url": "https://www.game.es/hardware/consola/playstation-5/playstation-5-1tb-dos-dualsense-inalambricos-dualsense/252968",
+      "id": "ps5-disc-alcampo",
+      "name": "PS5 Slim Chassis E con lector (1 TB)",
+      "store": "Alcampo",
+      "url": "https://www.compraonline.alcampo.es/products/consola-ps5-slim-chassis-e-con-lector-1tb-playstation/953931",
       "price_selectors": [
-        ".buy-block__price",
-        ".product-price"
+        "[data-testid='price']",
+        ".price",
+        "[class*='price']"
       ]
     },
     {
