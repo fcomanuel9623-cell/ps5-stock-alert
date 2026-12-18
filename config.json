@@ -2,6 +2,18 @@
   "max_price": 749,
   "products": [
     {
+      "id": "ps5-pack-mediamarkt-lobezno-spiderman2",
+      "name": "PS5 Slim Standard con lector 1 TB + Marvel Lobezno + Spider-Man 2",
+      "store": "MediaMarkt",
+      "url": "https://www.mediamarkt.es/es/product/_consola-sony-ps5tm-slim-standard-1-tb-ssd-4k-1-mando-chasis-e-blanco-marvel-lobezno-marvels-spider-man-2-1678222.html",
+      "price_selectors": [
+        "[data-test='branded-price-whole-value']",
+        "[data-test='mms-product-price']",
+        "meta[itemprop='price']",
+        "meta[property='product:price:amount']"
+      ]
+    },
+    {
       "id": "ps5-disc-mediamarkt",
       "name": "PS5 Slim con lector (1 TB)",
       "store": "MediaMarkt",
