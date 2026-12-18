@@ -1,0 +1,45 @@
+{
+  "max_price": 749,
+  "products": [
+    {
+      "id": "ps5-disc-mediamarkt",
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "MediaMarkt",
+      "url": "https://www.mediamarkt.es/es/product/_consola-sony-ps5-slim-standard-1-tb-ssd-4k-1-mando-chasis-e-blanco-1605665.html",
+      "price_selectors": [
+        "[data-test='branded-price-whole-value']",
+        "[data-test='mms-product-price']"
+      ]
+    },
+    {
+      "id": "ps5-disc-pccomponentes",
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "PcComponentes",
+      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e",
+      "price_selectors": [
+        "#pdp-price-current-integer",
+        "[data-e2e='price-container']"
+      ]
+    },
+    {
+      "id": "ps5-disc-game",
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-chassis-e-playstation-5-250405",
+      "price_selectors": [
+        ".buy-block__price",
+        ".product-price"
+      ]
+    },
+    {
+      "id": "ps5-disc-fnac",
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "Fnac",
+      "url": "https://www.fnac.es/Consola-PS5-Slim-1TB-Chassis-D-Videoconsola-Consola/a10621712",
+      "price_selectors": [
+        ".userPrice",
+        ".f-priceBox-price"
+      ]
+    }
+  ]
+}
