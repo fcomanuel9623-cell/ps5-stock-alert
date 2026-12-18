@@ -1,6 +1,12 @@
 name: PS5 Stock Alert España
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "config.json"
+      - "monitor/**"
+      - ".github/workflows/prueba.yml"
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
