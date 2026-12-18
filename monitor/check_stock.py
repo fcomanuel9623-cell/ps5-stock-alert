@@ -212,20 +212,13 @@ def main():
         elif not item["in_stock"]:
             seen.pop("direct:" + item["store"].lower() + ":" + item["url"], None)
 
-    # Aggregators extend coverage when a retailer blocks our runner; clearly label as a lead, not checkout confirmation.
-    active_signal_keys = set()
+    # Aggregators are discovery-only. Their data can be stale or refer to third-party
+    # listings, so they must NEVER trigger a purchase alert. Only retailer-page confirmation
+    # above can send a stock notification.
     for signal in signals:
-        match = by_store.get(signal["store"].lower(), [])
-        if not match: continue
-        target = next((x for x in match if "pack" not in x["name"].lower()), match[0])
-        key = "signal:" + signal["source"] + ":" + signal["store"].lower()
-        signature = f"{signal['price']:.2f}"
-        active_signal_keys.add(key)
-        if seen.get(key) != signature:
-            alerts.append(f"🟠 POSIBLE STOCK DETECTADO · {signal['source']}\n{target['name']}\nTienda: {signal['store']} · Precio detectado: {money(signal['price'])}\nComprueba la disponibilidad final en la tienda antes de pagar.\n{target['url']}")
-            seen[key] = signature
+        print(f"AGGREGATOR LEAD ONLY | {signal['source']} | {signal['store']} | price={money(signal['price'])} | NOT AN AVAILABILITY CONFIRMATION")
     for old_key in list(seen):
-        if old_key.startswith("signal:") and old_key not in active_signal_keys:
+        if old_key.startswith("signal:"):
             seen.pop(old_key, None)
 
     if alerts: send("\n\n".join(alerts))
