@@ -46,6 +46,8 @@ jobs:
           if [ -z "$CHAT_ID" ]; then echo "No encuentro el chat privado. Envía /start al bot."; exit 1; fi
           echo "TELEGRAM_BOT_TOKEN=$TOKEN" >> "$GITHUB_ENV"
           echo "TELEGRAM_CHAT_ID=$CHAT_ID" >> "$GITHUB_ENV"
+          export TELEGRAM_BOT_TOKEN="$TOKEN"
+          export TELEGRAM_CHAT_ID="$CHAT_ID"
           python monitor/check_stock.py
 
       - name: Guardar estado antirrepeticiones
