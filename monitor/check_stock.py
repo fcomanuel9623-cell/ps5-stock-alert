@@ -107,6 +107,9 @@ def main():
     try: state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     except Exception: state = {}
     seen = state.setdefault("seen", {})
+    if not state.get("startup_notified"):
+        send("✅ PS5 Stock Alert España ya está activo.\nVigilaré PS5 nuevas con lector y packs hasta 749 €, con comprobaciones programadas cada 5 minutos.\nTe escribiré aquí cuando detecte disponibilidad.")
+        state["startup_notified"] = True
     results, alerts = [], []
     for p in CONFIG["products"]:
         item = inspect_product(p)
