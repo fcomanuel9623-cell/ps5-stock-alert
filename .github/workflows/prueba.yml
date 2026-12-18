@@ -62,8 +62,8 @@ jobs:
           echo "TELEGRAM_CHAT_ID=$CHAT_ID" >> "$GITHUB_ENV"
           export TELEGRAM_BOT_TOKEN="$TOKEN"
           export TELEGRAM_CHAT_ID="$CHAT_ID"
-          for i in 1 2 3 4 5 6; do
-            echo "=== Comprobación $i/6 ==="
+          for i in 1 2 3 4; do
+            echo "=== Comprobación $i/4 ==="
             python monitor/check_stock.py
-            if [ "$i" -lt 6 ]; then sleep 55; fi
+            if [ "$i" -lt 4 ]; then sleep 50; fi
           done
