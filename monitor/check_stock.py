@@ -26,12 +26,11 @@ def price_value(raw):
     if isinstance(raw, (int, float)):
         n = float(raw)
         return round(n, 2) if 20 <= n <= 3000 else None
-    s = str(raw).replace("\\xa0", " ").strip()
-    # European thousands/decimal format and standard decimal format.
-    m = re.search(r"(\\d[\\d.\\s]*)(?:,(\\d{2})|\\.(\\d{2}))?\\s*(?:€|EUR)?", s)
+    s = str(raw).replace("\xa0", " ").strip()
+    m = re.search(r"(\d[\d.\s]*)(?:,(\d{2})|(\.(\d{2})))?\s*(?:€|EUR)?", s)
     if not m: return None
-    whole = re.sub(r"[.\\s]", "", m.group(1))
-    dec = m.group(2) or m.group(3) or "00"
+    whole = re.sub(r"[.\s]", "", m.group(1))
+    dec = m.group(2) or m.group(4) or "00"
     try:
         n = float(whole + "." + dec)
         return round(n, 2) if 20 <= n <= 3000 else None
