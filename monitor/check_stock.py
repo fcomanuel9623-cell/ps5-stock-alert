@@ -75,8 +75,7 @@ def inspect_product(p):
     try:
         r = fetch(p["url"])
         soup = BeautifulSoup(r.text, "html.parser")
-        expected = requests.utils.urlparse(p["url"])
-        expected_path = expected.path.rstrip("/").lower()
+        expected_path = requests.utils.urlparse(p["url"]).path.rstrip("/").lower()
         matched_products = 0
         prices, availability = [], []
 
