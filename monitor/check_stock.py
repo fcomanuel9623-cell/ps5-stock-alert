@@ -116,7 +116,7 @@ def aggregator_rows(source):
             if not store: continue
             if any(x in low for x in NEGATIVE): continue
             if not any(x in low for x in POSITIVE): continue
-            price_match = re.search(r"(?:\\d{1,3}(?:\\.\\d{3})*|\\d+)[,.]\\d{2}\\s*€|\\d{2,4}\\s*€", row)
+            price_match = re.search(r"(?:\d{1,3}(?:\.\d{3})*|\d+)[,.]\d{2}\s*€|\d{2,4}\s*€", row)
             price = price_value(price_match.group(0)) if price_match else None
             if price is not None and price <= MAX_PRICE:
                 candidates.append({"store": store, "price": price, "source": source["name"], "row": row})
