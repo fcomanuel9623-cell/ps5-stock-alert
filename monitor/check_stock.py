@@ -75,71 +75,85 @@ def inspect_product(p):
     try:
         r = fetch(p["url"])
         soup = BeautifulSoup(r.text, "html.parser")
+        expected = requests.utils.urlparse(p["url"])
+        expected_path = expected.path.rstrip("/").lower()
+        matched_products = 0
         prices, availability = [], []
+
+        # Only trust offers nested in the Product entity whose URL matches the
+        # exact configured console or bundle. Related products/recommendations
+        # elsewhere on the page must never confirm stock or supply its price.
         for tag in soup.find_all("script", type="application/ld+json"):
-            try: data = json.loads(tag.string or tag.get_text() or "{}")
-            except Exception: continue
+            try:
+                data = json.loads(tag.string or tag.get_text() or "{}")
+            except Exception:
+                continue
             for node in walk_json(data):
-                # PlayStation Direct pages can contain structured offers for related
-                # products. Only accept Product offers tied to this exact product URL.
-                if p["store"].lower() == "playstation direct":
-                    node_type = node.get("@type", [])
-                    node_types = node_type if isinstance(node_type, list) else [node_type]
-                    if not any(str(t).lower() == "product" for t in node_types):
-                        continue
-                    node_url = str(node.get("url") or node.get("@id") or "")
-                    expected_path = requests.utils.urlparse(p["url"]).path.rstrip("/").lower()
-                    actual_path = requests.utils.urlparse(node_url).path.rstrip("/").lower()
-                    if not actual_path or actual_path != expected_path:
-                        continue
+                node_type = node.get("@type", [])
+                node_types = node_type if isinstance(node_type, list) else [node_type]
+                if not any(str(t).lower() == "product" for t in node_types):
+                    continue
+                raw_url = node.get("url") or node.get("@id") or ""
+                if isinstance(raw_url, dict):
+                    raw_url = raw_url.get("@id", "")
+                if not raw_url:
+                    continue
+                absolute_url = requests.compat.urljoin(p["url"], str(raw_url))
+                actual_path = requests.utils.urlparse(absolute_url).path.rstrip("/").lower()
+                if not actual_path or actual_path != expected_path:
+                    continue
+
+                matched_products += 1
                 offers = node.get("offers")
                 offers = offers if isinstance(offers, list) else ([offers] if isinstance(offers, dict) else [])
                 for offer in offers:
+                    if not isinstance(offer, dict):
+                        continue
                     value = price_value(offer.get("price") or offer.get("lowPrice"))
-                    if value is not None: prices.append(value)
+                    if value is not None:
+                        prices.append(value)
                     av = str(offer.get("availability", "")).lower()
-                    if av: availability.append(av)
-        for selector in ['meta[property="product:price:amount"]', 'meta[itemprop="price"]']:
-            el = soup.select_one(selector)
-            if el:
-                value = price_value(el.get("content"))
-                if value is not None: prices.append(value)
-        body = soup.get_text(" ", strip=True).lower()
-        # Do not infer stock from generic words across the whole page: recommendations,
-        # banners and SEO text often contain "disponible" or "añadir al carrito".
-        negative_structured = any(any(x in a for x in ("outofstock", "soldout", "discontinued")) for a in availability)
-        positive_structured = any(any(x in a for x in ("instock", "limitedavailability")) for a in availability)
-        main_text = body[:3500]
-        negative_text = bool(re.search(r"\b(sin stock|agotad[oa]s?|no disponible|out of stock|sold out)\b", main_text))
-        if negative_structured or negative_text:
+                    if av:
+                        availability.append(av)
+
+        negative_structured = any(
+            any(x in av for x in ("outofstock", "soldout", "discontinued"))
+            for av in availability
+        )
+        positive_structured = any(
+            any(x in av for x in ("instock", "limitedavailability"))
+            for av in availability
+        )
+        if negative_structured:
             availability_status = "OUT_OF_STOCK"
-        elif positive_structured:
+        elif positive_structured and matched_products:
             availability_status = "IN_STOCK"
         else:
             availability_status = "UNKNOWN"
+
+        # Price is taken only from the same exact Product entity as availability.
+        # If the retailer does not expose a product-scoped offer, fail closed.
         price = min(prices) if prices else None
-        if price is None:
-            # Fallback for reader-rendered pages where JSON-LD/meta tags are stripped.
-            candidates = [price_value(x) for x in re.findall(r"(?:€\s?\d{2,4}(?:[,.]\d{2})?|\d{2,4}[,.]\d{2}\s?€)", soup.get_text(" ", strip=True))]
-            candidates = [x for x in candidates if x is not None and x >= 300]
-            if candidates: price = min(candidates)
-        if price is None:
-            for selector in p.get("price_selectors", []):
-                el = soup.select_one(selector)
-                if el:
-                    price = price_value(el.get("content") or el.get_text(" ", strip=True))
-                    if price is not None: break
         source_status = "direct" if getattr(r, "ps5_source", "direct") == "direct" else "reader-fallback"
         price_status = "READ" if price is not None else "NO_PRICE_DATA"
-        print(f"PRODUCT DATA | {p['store']} | price={price if price is not None else 'UNKNOWN'} | availability={availability_status} | source={source_status}")
-        return {"name": p["name"], "store": p["store"], "url": p["url"], "price": price,
-                "in_stock": availability_status == "IN_STOCK", "availability_status": availability_status,
-                "price_status": price_status, "status": source_status}
+        print(
+            f"PRODUCT DATA | {p['store']} | exact_product_matches={matched_products} "
+            f"| price={price if price is not None else 'UNKNOWN'} "
+            f"| availability={availability_status} | source={source_status}"
+        )
+        return {
+            "name": p["name"], "store": p["store"], "url": p["url"],
+            "price": price, "in_stock": availability_status == "IN_STOCK",
+            "availability_status": availability_status,
+            "price_status": price_status, "status": source_status
+        }
     except Exception as e:
         print(f"PRODUCT ERROR | {p['store']} | {type(e).__name__}: {e} | {p['url']}")
-        return {"name": p["name"], "store": p["store"], "url": p["url"], "price": None,
-                "in_stock": False, "availability_status": "UNKNOWN", "price_status": "NO_PRICE_DATA",
-                "status": f"error: {type(e).__name__}"}
+        return {
+            "name": p["name"], "store": p["store"], "url": p["url"],
+            "price": None, "in_stock": False, "availability_status": "UNKNOWN",
+            "price_status": "NO_PRICE_DATA", "status": f"error: {type(e).__name__}"
+        }
 
 def aggregator_rows(source):
     """Read only the PS5-with-disc section; never mix Digital or Pro inventory."""
