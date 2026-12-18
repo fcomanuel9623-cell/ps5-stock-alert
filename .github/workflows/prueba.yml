@@ -7,17 +7,22 @@ jobs:
   enviar-mensaje:
     runs-on: ubuntu-latest
     steps:
-      - name: Validar y enviar mensaje de prueba
+      - name: Detectar grupo y enviar mensaje de prueba
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -euo pipefail
           BOT_TOKEN="$(printf '%s' "$BOT_TOKEN" | tr -d '[:space:]')"
-          CHAT_ID="$(printf '%s' "$CHAT_ID" | tr -d '[:space:]')"
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "Falta TELEGRAM_BOT_TOKEN en GitHub Secrets."
+            exit 1
+          fi
 
-          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
-            echo "Falta TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID en GitHub Secrets."
+          UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates")"
+          CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // .channel_post // empty) | select(.chat.type == "group" or .chat.type == "supergroup") | .chat.id] | last // empty')"
+
+          if [ -z "$CHAT_ID" ]; then
+            echo "No encuentro un mensaje reciente en un grupo. Añade el bot al grupo y envía /start dentro del grupo."
             exit 1
           fi
 
