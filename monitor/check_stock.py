@@ -192,15 +192,20 @@ def main():
             seen.pop("direct:" + item["store"].lower() + ":" + item["url"], None)
 
     # Aggregators extend coverage when a retailer blocks our runner; clearly label as a lead, not checkout confirmation.
+    active_signal_keys = set()
     for signal in signals:
         match = by_store.get(signal["store"].lower(), [])
         if not match: continue
         target = next((x for x in match if "pack" not in x["name"].lower()), match[0])
         key = "signal:" + signal["source"] + ":" + signal["store"].lower()
         signature = f"{signal['price']:.2f}"
+        active_signal_keys.add(key)
         if seen.get(key) != signature:
             alerts.append(f"🟠 POSIBLE STOCK DETECTADO · {signal['source']}\n{target['name']}\nTienda: {signal['store']} · Precio detectado: {money(signal['price'])}\nComprueba la disponibilidad final en la tienda antes de pagar.\n{target['url']}")
             seen[key] = signature
+    for old_key in list(seen):
+        if old_key.startswith("signal:") and old_key not in active_signal_keys:
+            seen.pop(old_key, None)
 
     if alerts: send("\n\n".join(alerts))
     (ROOT / "data").mkdir(exist_ok=True)
