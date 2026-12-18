@@ -20,7 +20,7 @@ HEADERS = {
     "Cache-Control": "no-cache",
     "Pragma": "no-cache",
 }
-POSITIVE = ("en stock", "disponible", "hay stock", "comprar")
+POSITIVE = ("en stock", "con stock", "disponible", "hay stock", "añadir al carrito", "añadir a la cesta", "comprar ahora", "disponible online", "disponible para envío")
 NEGATIVE = ("agotada", "agotado", "sin stock", "no disponible", "out of stock", "sold out")
 
 def money(v):
@@ -49,9 +49,21 @@ def walk_json(obj):
         for v in obj: yield from walk_json(v)
 
 def fetch(url):
-    r = requests.get(url, headers=HEADERS, timeout=(6, 12))
-    r.raise_for_status()
-    return r
+    """Try the retailer directly; on anti-bot 403, retry through a text-rendering reader."""
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=(7, 14))
+        r.raise_for_status()
+        r.ps5_source = "direct"
+        return r
+    except requests.HTTPError as e:
+        if e.response is None or e.response.status_code != 403:
+            raise
+        reader_url = "https://r.jina.ai/" + url
+        r = requests.get(reader_url, headers={"User-Agent": "Mozilla/5.0", "X-Return-Format": "html"}, timeout=(10, 25))
+        r.raise_for_status()
+        r.ps5_source = "reader-fallback"
+        print(f"FALLBACK READER OK: {url}")
+        return r
 
 def inspect_product(p):
     try:
@@ -79,13 +91,18 @@ def inspect_product(p):
         positive = any(x in body for x in POSITIVE) or any(x in a for a in availability for x in ("instock", "limitedavailability"))
         price = min(prices) if prices else None
         if price is None:
+            # Fallback for reader-rendered pages where JSON-LD/meta tags are stripped.
+            candidates = [price_value(x) for x in re.findall(r"(?:€\\s?\\d{2,4}(?:[,.]\\d{2})?|\\d{2,4}[,.]\\d{2}\\s?€)", soup.get_text(" ", strip=True))]
+            candidates = [x for x in candidates if x is not None]
+            if candidates: price = min(candidates)
+        if price is None:
             for selector in p.get("price_selectors", []):
                 el = soup.select_one(selector)
                 if el:
                     price = price_value(el.get("content") or el.get_text(" ", strip=True))
                     if price is not None: break
         return {"name": p["name"], "store": p["store"], "url": p["url"], "price": price,
-                "in_stock": bool(positive and not negative), "status": "ok"}
+                "in_stock": bool(positive and not negative), "status": "ok" if getattr(r, "ps5_source", "direct") == "direct" else "reader-fallback"}
     except Exception as e:
         print(f"ERROR {p['store']} {type(e).__name__}: {e}")
         return {"name": p["name"], "store": p["store"], "url": p["url"], "price": None,
