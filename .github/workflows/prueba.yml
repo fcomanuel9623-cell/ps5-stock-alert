@@ -2,12 +2,15 @@ name: Prueba de Telegram
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/prueba.yml"
 
 jobs:
   enviar-mensaje:
     runs-on: ubuntu-latest
     steps:
-      - name: Detectar grupo y enviar mensaje de prueba
+      - name: Detectar chat privado y enviar mensaje de prueba
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
@@ -19,10 +22,10 @@ jobs:
           fi
 
           UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates")"
-          CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // .channel_post // empty) | select(.chat.type == "group" or .chat.type == "supergroup") | .chat.id] | last // empty')"
+          CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // empty) | select(.chat.type == "private") | .chat.id] | last // empty')"
 
           if [ -z "$CHAT_ID" ]; then
-            echo "No encuentro un mensaje reciente en un grupo. Añade el bot al grupo y envía /start dentro del grupo."
+            echo "No encuentro un /start reciente en el chat privado del bot."
             exit 1
           fi
 
@@ -30,4 +33,4 @@ jobs:
             --request POST \
             "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=🎮 PS5 Stock Alert conectado correctamente."
+            --data-urlencode "text=🎮 PS5 Stock Alert: conexión privada contigo funcionando correctamente."
