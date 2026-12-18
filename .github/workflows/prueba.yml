@@ -12,7 +12,7 @@ on:
     - cron: "*/5 * * * *"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ps5-stock-monitor
@@ -34,6 +34,20 @@ jobs:
       - name: Instalar dependencias
         run: pip install --disable-pip-version-check -r requirements.txt
 
+      - name: Preparar carpeta de estado
+        run: mkdir -p data
+
+      - name: Restaurar historial de avisos
+        uses: actions/cache@v4
+        with:
+          path: data/stock_state.json
+          key: ps5-stock-state-${{ github.run_id }}
+          restore-keys: |
+            ps5-stock-state-
+
+      - name: Crear estado inicial si no existe
+        run: test -f data/stock_state.json || echo "{}" > data/stock_state.json
+
       - name: Detectar chat privado y comprobar stock
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -53,15 +67,3 @@ jobs:
             python monitor/check_stock.py
             if [ "$i" -lt 6 ]; then sleep 55; fi
           done
-
-      - name: Guardar estado antirrepeticiones
-        if: always()
-        run: |
-          git config user.name "ps5-stock-alert"
-          git config user.email "actions@users.noreply.github.com"
-          mkdir -p data
-          test -f data/stock_state.json || echo "{}" > data/stock_state.json
-          git add data/stock_state.json
-          git diff --cached --quiet || git commit -m "Actualizar estado del monitor PS5"
-          git pull --rebase origin main
-          git push
