@@ -1,22 +1,70 @@
 {
   "seen": {},
-  "last_check": "2026-12-18T22:13:56.569017+00:00",
+  "last_check": "2026-12-18T22:17:29.482507+00:00",
   "last_results": [
     {
-      "name": "PS5 Slim con lector (1 TB)",
-      "store": "GAME",
-      "url": "https://www.game.es/playstation-5-modelo-slim-chassis-e-playstation-5-250405",
+      "name": "PS5 Slim con lector + Marvel's Lobezno + Spider-Man 2",
+      "store": "PcComponentes",
+      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e-plus-marvels-lobezno-plus-marvels-spider-man-2",
       "price": null,
       "in_stock": false,
-      "checked": "2026-12-18T22:13:50.726841+00:00"
+      "status": "error: HTTPError"
     },
     {
-      "name": "PS5 Slim con lector + mando DualSense extra",
-      "store": "GAME",
-      "url": "https://www.game.es/playstation-5-modelo-slim-mando-inalambrico-dualsense-blanco/233410",
-      "price": 599.99,
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "PcComponentes",
+      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e",
+      "price": null,
       "in_stock": false,
-      "checked": "2026-12-18T22:13:53.454461+00:00"
+      "status": "error: HTTPError"
+    },
+    {
+      "name": "PS5 con lector + 2º mando DualSense",
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/consola-playstation-5-estandar-e-1tb-2-mando-dualsense-blanco/VC4A-32254502/p",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
+    },
+    {
+      "name": "PS5 Slim con lector + 2 mandos DualSense (nuevo)",
+      "store": "TodoConsolas",
+      "url": "https://www.todoconsolas.com/consolas-ps5/188929-ps5_slim_chassis_e_con_lector___2_dualsense_251333-711719022404.html",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
+    },
+    {
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "Fnac",
+      "url": "https://www.fnac.es/Consola-PS5-Slim-1TB-Chassis-D-Videoconsola-Consola/a10621712",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
+    },
+    {
+      "name": "PS5 con lector + pack Fortnite",
+      "store": "Xtralife",
+      "url": "https://www.xtralife.com/producto/consola-ps5-pack-fortnite-ps5-chassis-e/107564",
+      "price": null,
+      "in_stock": false,
+      "status": "ok"
+    },
+    {
+      "name": "PS5 con lector Chasis E 1 TB",
+      "store": "El Corte Inglés",
+      "url": "https://www.elcorteingles.es/videojuegos/A200069098-consola-playstation-5-chasis-e-1tb/",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
+    },
+    {
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "MediaMarkt",
+      "url": "https://www.mediamarkt.es/es/product/_consola-sony-ps5-slim-standard-1-tb-ssd-4k-1-mando-chasis-e-blanco-1605665.html",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
     },
     {
       "name": "PS5 con lector 1 TB",
@@ -24,7 +72,29 @@
       "url": "https://direct.playstation.com/es-es/buy-consoles/playstation5-console-1-tb",
       "price": 649.99,
       "in_stock": false,
-      "checked": "2026-12-18T22:13:55.279807+00:00"
+      "status": "ok"
+    },
+    {
+      "name": "PS5 Slim con lector + mando DualSense extra",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-mando-inalambrico-dualsense-blanco/233410",
+      "price": 599.99,
+      "in_stock": false,
+      "status": "ok"
+    },
+    {
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-chassis-e-playstation-5-250405",
+      "price": null,
+      "in_stock": false,
+      "status": "ok"
     }
-  ]
+  ],
+  "startup_notified": true,
+  "aggregator_status": {
+    "Botín Gamer": "ok",
+    "Chollo Consolas": "ok"
+  },
+  "aggregator_signals": []
 }
