@@ -1,36 +1,52 @@
-name: Prueba de Telegram
+name: PS5 Stock Alert España
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/prueba.yml"
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ps5-stock-monitor
+  cancel-in-progress: false
 
 jobs:
-  enviar-mensaje:
+  monitor:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
-      - name: Detectar chat privado y enviar mensaje de prueba
+      - name: Descargar configuración
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install requests beautifulsoup4
+
+      - name: Detectar chat privado y comprobar stock
         env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           set -euo pipefail
-          BOT_TOKEN="$(printf '%s' "$BOT_TOKEN" | tr -d '[:space:]')"
-          if [ -z "$BOT_TOKEN" ]; then
-            echo "Falta TELEGRAM_BOT_TOKEN en GitHub Secrets."
-            exit 1
-          fi
-
-          UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates")"
+          TOKEN="$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]')"
+          if [ -z "$TOKEN" ]; then echo "Falta TELEGRAM_BOT_TOKEN"; exit 1; fi
+          UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${TOKEN}/getUpdates")"
           CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // empty) | select(.chat.type == "private") | .chat.id] | last // empty')"
+          if [ -z "$CHAT_ID" ]; then echo "No encuentro el chat privado. Envía /start al bot."; exit 1; fi
+          echo "TELEGRAM_BOT_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          echo "TELEGRAM_CHAT_ID=$CHAT_ID" >> "$GITHUB_ENV"
+          python monitor/check_stock.py
 
-          if [ -z "$CHAT_ID" ]; then
-            echo "No encuentro un /start reciente en el chat privado del bot."
-            exit 1
-          fi
-
-          curl --fail-with-body --silent --show-error \
-            --request POST \
-            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=🎮 PS5 Stock Alert: conexión privada contigo funcionando correctamente."
+      - name: Guardar estado antirrepeticiones
+        if: always()
+        run: |
+          git config user.name "ps5-stock-alert"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/stock_state.json
+          git diff --cached --quiet || git commit -m "Actualizar estado del monitor PS5"
+          git push
