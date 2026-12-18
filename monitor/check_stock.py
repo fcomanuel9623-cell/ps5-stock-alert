@@ -98,7 +98,7 @@ def inspect_product(p):
         negative_structured = any(any(x in a for x in ("outofstock", "soldout", "discontinued")) for a in availability)
         positive_structured = any(any(x in a for x in ("instock", "limitedavailability")) for a in availability)
         main_text = body[:3500]
-        negative_text = bool(re.search(r"\\b(sin stock|agotad[oa]s?|no disponible|out of stock|sold out)\\b", main_text))
+        negative_text = bool(re.search(r"\b(sin stock|agotad[oa]s?|no disponible|out of stock|sold out)\b", main_text))
         if negative_structured or negative_text:
             availability_status = "OUT_OF_STOCK"
         elif positive_structured:
