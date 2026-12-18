@@ -138,7 +138,7 @@ def main():
     except Exception: state = {}
     seen = state.setdefault("seen", {})
     if not state.get("startup_notified"):
-        send("✅ PS5 Stock Alert España ya está activo.\nVigilo PS5 nuevas con lector y packs hasta 749 €. Comprobaciones automáticas programadas cada 5 minutos.\nTe avisaré aquí si detecto stock.")
+        send("✅ PS5 Stock Alert España ya está activo.\nVigilo PS5 nuevas con lector y packs hasta 749 €. Comprobaciones automáticas aproximadamente cada minuto.\nTe avisaré aquí si detecto stock.")
         state["startup_notified"] = True
 
     products = CONFIG.get("products", [])
