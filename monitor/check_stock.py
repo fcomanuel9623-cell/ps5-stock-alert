@@ -80,6 +80,18 @@ def inspect_product(p):
             try: data = json.loads(tag.string or tag.get_text() or "{}")
             except Exception: continue
             for node in walk_json(data):
+                # PlayStation Direct pages can contain structured offers for related
+                # products. Only accept Product offers tied to this exact product URL.
+                if p["store"].lower() == "playstation direct":
+                    node_type = node.get("@type", [])
+                    node_types = node_type if isinstance(node_type, list) else [node_type]
+                    if not any(str(t).lower() == "product" for t in node_types):
+                        continue
+                    node_url = str(node.get("url") or node.get("@id") or "")
+                    expected_path = requests.utils.urlparse(p["url"]).path.rstrip("/").lower()
+                    actual_path = requests.utils.urlparse(node_url).path.rstrip("/").lower()
+                    if not actual_path or actual_path != expected_path:
+                        continue
                 offers = node.get("offers")
                 offers = offers if isinstance(offers, list) else ([offers] if isinstance(offers, dict) else [])
                 for offer in offers:
