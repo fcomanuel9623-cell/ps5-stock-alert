@@ -47,6 +47,8 @@ jobs:
         run: |
           git config user.name "ps5-stock-alert"
           git config user.email "actions@users.noreply.github.com"
+          mkdir -p data
+          test -f data/stock_state.json || echo "{}" > data/stock_state.json
           git add data/stock_state.json
           git diff --cached --quiet || git commit -m "Actualizar estado del monitor PS5"
           git push
