@@ -56,14 +56,20 @@ def fetch(url):
         r.ps5_source = "direct"
         return r
     except requests.HTTPError as e:
-        if e.response is None or e.response.status_code != 403:
+        code = e.response.status_code if e.response is not None else "unknown"
+        print(f"DIRECT HTTP ERROR | {code} | {url}")
+        if code != 403:
             raise
         reader_url = "https://r.jina.ai/" + url
-        r = requests.get(reader_url, headers={"User-Agent": "Mozilla/5.0", "X-Return-Format": "html"}, timeout=(10, 25))
-        r.raise_for_status()
-        r.ps5_source = "reader-fallback"
-        print(f"FALLBACK READER OK: {url}")
-        return r
+        try:
+            r = requests.get(reader_url, headers={"User-Agent": "Mozilla/5.0", "X-Return-Format": "html"}, timeout=(10, 25))
+            r.raise_for_status()
+            r.ps5_source = "reader-fallback"
+            print(f"FALLBACK READER OK | HTTP {r.status_code} | {url}")
+            return r
+        except Exception as fallback_error:
+            print(f"FALLBACK ERROR | {type(fallback_error).__name__} | {fallback_error} | {url}")
+            raise
 
 def inspect_product(p):
     try:
@@ -87,8 +93,18 @@ def inspect_product(p):
                 value = price_value(el.get("content"))
                 if value is not None: prices.append(value)
         body = soup.get_text(" ", strip=True).lower()
-        negative = any(x in body for x in NEGATIVE) or any(x in a for a in availability for x in ("outofstock", "soldout", "discontinued"))
-        positive = any(x in body for x in POSITIVE) or any(x in a for a in availability for x in ("instock", "limitedavailability"))
+        # Do not infer stock from generic words across the whole page: recommendations,
+        # banners and SEO text often contain "disponible" or "añadir al carrito".
+        negative_structured = any(any(x in a for x in ("outofstock", "soldout", "discontinued")) for a in availability)
+        positive_structured = any(any(x in a for x in ("instock", "limitedavailability")) for a in availability)
+        main_text = body[:3500]
+        negative_text = bool(re.search(r"\\b(sin stock|agotad[oa]s?|no disponible|out of stock|sold out)\\b", main_text))
+        if negative_structured or negative_text:
+            availability_status = "OUT_OF_STOCK"
+        elif positive_structured:
+            availability_status = "IN_STOCK"
+        else:
+            availability_status = "UNKNOWN"
         price = min(prices) if prices else None
         if price is None:
             # Fallback for reader-rendered pages where JSON-LD/meta tags are stripped.
@@ -101,12 +117,17 @@ def inspect_product(p):
                 if el:
                     price = price_value(el.get("content") or el.get_text(" ", strip=True))
                     if price is not None: break
+        source_status = "direct" if getattr(r, "ps5_source", "direct") == "direct" else "reader-fallback"
+        price_status = "READ" if price is not None else "NO_PRICE_DATA"
+        print(f"PRODUCT DATA | {p['store']} | price={price if price is not None else 'UNKNOWN'} | availability={availability_status} | source={source_status}")
         return {"name": p["name"], "store": p["store"], "url": p["url"], "price": price,
-                "in_stock": bool(positive and not negative), "status": "ok" if getattr(r, "ps5_source", "direct") == "direct" else "reader-fallback"}
+                "in_stock": availability_status == "IN_STOCK", "availability_status": availability_status,
+                "price_status": price_status, "status": source_status}
     except Exception as e:
-        print(f"ERROR {p['store']} {type(e).__name__}: {e}")
+        print(f"PRODUCT ERROR | {p['store']} | {type(e).__name__}: {e} | {p['url']}")
         return {"name": p["name"], "store": p["store"], "url": p["url"], "price": None,
-                "in_stock": False, "status": f"error: {type(e).__name__}"}
+                "in_stock": False, "availability_status": "UNKNOWN", "price_status": "NO_PRICE_DATA",
+                "status": f"error: {type(e).__name__}"}
 
 def aggregator_rows(source):
     """Read only the PS5-with-disc section; never mix Digital or Pro inventory."""
@@ -171,7 +192,7 @@ def main():
             except Exception as e: result = None
             if kind == "product" and result is not None:
                 product_results.append(result)
-                print(f"{'STOCK' if result['in_stock'] else 'NO STOCK'} | {result['store']} | {result['price']} | {result['status']}")
+                print(f"{result.get('availability_status', 'UNKNOWN')} | {result['store']} | price={result['price'] if result['price'] is not None else 'UNKNOWN'} | {result['status']}")
             elif kind == "aggregator":
                 rows, status = result if result else ([], "error")
                 source_status[meta["name"]] = status
