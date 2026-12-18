@@ -91,5 +91,39 @@
         "[class*='price']"
       ]
     }
+  ],
+  "aggregators": [
+    {
+      "name": "Botín Gamer",
+      "url": "https://botingamer.es/stock-ps5/",
+      "stores": [
+        "MediaMarkt",
+        "Carrefour",
+        "Coolmod",
+        "El Corte Inglés",
+        "PlayStation Direct",
+        "Amazon",
+        "PcComponentes",
+        "TodoConsolas",
+        "GAME",
+        "Xtralife"
+      ]
+    },
+    {
+      "name": "Chollo Consolas",
+      "url": "https://cholloconsolas.es/precio/ps5-stock.html",
+      "stores": [
+        "MediaMarkt",
+        "Carrefour",
+        "El Corte Inglés",
+        "PlayStation Direct",
+        "Amazon",
+        "PcComponentes",
+        "TodoConsolas",
+        "GAME",
+        "Fnac",
+        "Wakkap"
+      ]
+    }
   ]
 }
