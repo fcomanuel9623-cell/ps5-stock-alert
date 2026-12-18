@@ -79,9 +79,10 @@ def inspect_product(product):
     title = (soup.title.get_text(" ", strip=True) if soup.title else product["name"]).lower()
     # Strong negative signals always override vague positive words.
     negative = any(x in body for x in ["actualmente no disponible", "sin stock", "agotado", "no disponible", "temporalmente agotado", "out of stock"])
-    positive_schema = any("instock" in a or "limitedavailability" in a or "preorder" in a for a in availability)
+    positive_schema = any("instock" in a or "limitedavailability" in a for a in availability)
+    negative_schema = any("outofstock" in a or "soldout" in a or "discontinued" in a for a in availability)
     positive_text = any(x in body for x in ["añadir al carrito", "añadir a la cesta", "comprar ahora", "disponible para envío", "en stock"])
-    in_stock = (positive_schema or positive_text) and not negative
+    in_stock = (positive_schema or positive_text) and not negative and not negative_schema
     # Prefer JSON-LD/meta prices; do not guess from arbitrary page numbers.
     price = min(prices) if prices else None
     if price is None:
