@@ -1,11 +1,11 @@
 {
   "seen": {},
-  "last_check": "2026-12-18T22:18:12.351738+00:00",
+  "last_check": "2026-12-18T22:21:52.390599+00:00",
   "last_results": [
     {
-      "name": "PS5 con lector + 2º mando DualSense",
-      "store": "Carrefour",
-      "url": "https://www.carrefour.es/consola-playstation-5-estandar-e-1tb-2-mando-dualsense-blanco/VC4A-32254502/p",
+      "name": "PS5 Slim con lector + Marvel's Lobezno + Spider-Man 2",
+      "store": "PcComponentes",
+      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e-plus-marvels-lobezno-plus-marvels-spider-man-2",
       "price": null,
       "in_stock": false,
       "status": "error: HTTPError"
@@ -19,14 +19,6 @@
       "status": "error: HTTPError"
     },
     {
-      "name": "PS5 Slim con lector + Marvel's Lobezno + Spider-Man 2",
-      "store": "PcComponentes",
-      "url": "https://www.pccomponentes.com/sony-playstation-5-slim-chasis-e-plus-marvels-lobezno-plus-marvels-spider-man-2",
-      "price": null,
-      "in_stock": false,
-      "status": "error: HTTPError"
-    },
-    {
       "name": "PS5 Slim con lector + 2 mandos DualSense (nuevo)",
       "store": "TodoConsolas",
       "url": "https://www.todoconsolas.com/consolas-ps5/188929-ps5_slim_chassis_e_con_lector___2_dualsense_251333-711719022404.html",
@@ -35,17 +27,9 @@
       "status": "error: HTTPError"
     },
     {
-      "name": "PS5 con lector + 2 mandos DualSense",
-      "store": "Xtralife",
-      "url": "https://www.xtralife.com/producto/consola-ps5-stand-edualsense-v3-ps5-pack/107567",
-      "price": null,
-      "in_stock": false,
-      "status": "ok"
-    },
-    {
-      "name": "PS5 Slim con lector (1 TB)",
-      "store": "Fnac",
-      "url": "https://www.fnac.es/Consola-PS5-Slim-1TB-Chassis-D-Videoconsola-Consola/a10621712",
+      "name": "PS5 con lector + 2º mando DualSense",
+      "store": "Carrefour",
+      "url": "https://www.carrefour.es/consola-playstation-5-estandar-e-1tb-2-mando-dualsense-blanco/VC4A-32254502/p",
       "price": null,
       "in_stock": false,
       "status": "error: HTTPError"
@@ -59,12 +43,28 @@
       "status": "ok"
     },
     {
+      "name": "PS5 con lector + 2 mandos DualSense",
+      "store": "Xtralife",
+      "url": "https://www.xtralife.com/producto/consola-ps5-stand-edualsense-v3-ps5-pack/107567",
+      "price": null,
+      "in_stock": false,
+      "status": "ok"
+    },
+    {
       "name": "PS5 con lector Chasis E 1 TB",
       "store": "Wakkap",
       "url": "https://wakkap.com/item/consola-playstation-5-con-lector-chasis-e/p_68beab521833cd001671d6c5/pv_68beab521833cd001671d6c5",
       "price": 649.9,
       "in_stock": false,
       "status": "ok"
+    },
+    {
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "Fnac",
+      "url": "https://www.fnac.es/Consola-PS5-Slim-1TB-Chassis-D-Videoconsola-Consola/a10621712",
+      "price": null,
+      "in_stock": false,
+      "status": "error: HTTPError"
     },
     {
       "name": "PS5 con lector Chasis E 1 TB",
