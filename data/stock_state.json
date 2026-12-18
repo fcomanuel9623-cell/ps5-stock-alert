@@ -1,1 +1,22 @@
-{}
+{
+  "seen": {},
+  "last_check": "2026-12-18T21:54:12.322516+00:00",
+  "last_results": [
+    {
+      "name": "PS5 Slim con lector (1 TB)",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-chassis-e-playstation-5-250405",
+      "price": null,
+      "in_stock": false,
+      "checked": "2026-12-18T21:54:05.684568+00:00"
+    },
+    {
+      "name": "PS5 Slim con lector + mando DualSense extra",
+      "store": "GAME",
+      "url": "https://www.game.es/playstation-5-modelo-slim-mando-inalambrico-dualsense-blanco/233410",
+      "price": 599.99,
+      "in_stock": false,
+      "checked": "2026-12-18T21:54:07.729088+00:00"
+    }
+  ]
+}
