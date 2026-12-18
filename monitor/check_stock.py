@@ -92,8 +92,8 @@ def inspect_product(p):
         price = min(prices) if prices else None
         if price is None:
             # Fallback for reader-rendered pages where JSON-LD/meta tags are stripped.
-            candidates = [price_value(x) for x in re.findall(r"(?:€\\s?\\d{2,4}(?:[,.]\\d{2})?|\\d{2,4}[,.]\\d{2}\\s?€)", soup.get_text(" ", strip=True))]
-            candidates = [x for x in candidates if x is not None]
+            candidates = [price_value(x) for x in re.findall(r"(?:€\s?\\d{2,4}(?:[,.]\\d{2})?|\\d{2,4}[,.]\\d{2}\s?€)", soup.get_text(" ", strip=True))]
+            candidates = [x for x in candidates if x is not None and x >= 300]
             if candidates: price = min(candidates)
         if price is None:
             for selector in p.get("price_selectors", []):
