@@ -75,13 +75,21 @@ def inspect_product(p):
     try:
         r = fetch(p["url"])
         soup = BeautifulSoup(r.text, "html.parser")
-        expected_path = requests.utils.urlparse(p["url"]).path.rstrip("/").lower()
+        from urllib.parse import urlparse, urljoin
+        expected_path = urlparse(p["url"]).path.rstrip("/").lower()
+        final_path = urlparse(getattr(r, "url", p["url"])).path.rstrip("/").lower()
+        canonical = soup.find("link", rel=lambda v: v and "canonical" in str(v).lower())
+        og_url = soup.find("meta", property="og:url")
+        page_identity_paths = [final_path]
+        for candidate in (canonical.get("href") if canonical else None,
+                          og_url.get("content") if og_url else None):
+            if candidate:
+                page_identity_paths.append(urlparse(urljoin(p["url"], candidate)).path.rstrip("/").lower())
+        identity_confirmed = expected_path in page_identity_paths
         matched_products = 0
         prices, availability = [], []
 
-        # Only trust offers nested in the Product entity whose URL matches the
-        # exact configured console or bundle. Related products/recommendations
-        # elsewhere on the page must never confirm stock or supply its price.
+        # Highest-confidence source: offers inside the exact configured Product.
         for tag in soup.find_all("script", type="application/ld+json"):
             try:
                 data = json.loads(tag.string or tag.get_text() or "{}")
@@ -97,11 +105,9 @@ def inspect_product(p):
                     raw_url = raw_url.get("@id", "")
                 if not raw_url:
                     continue
-                absolute_url = requests.compat.urljoin(p["url"], str(raw_url))
-                actual_path = requests.utils.urlparse(absolute_url).path.rstrip("/").lower()
-                if not actual_path or actual_path != expected_path:
+                actual_path = urlparse(urljoin(p["url"], str(raw_url))).path.rstrip("/").lower()
+                if actual_path != expected_path:
                     continue
-
                 matched_products += 1
                 offers = node.get("offers")
                 offers = offers if isinstance(offers, list) else ([offers] if isinstance(offers, dict) else [])
@@ -114,6 +120,24 @@ def inspect_product(p):
                     av = str(offer.get("availability", "")).lower()
                     if av:
                         availability.append(av)
+
+        # Many Spanish retailers omit Product JSON-LD. On the exact product URL,
+        # use only the store's configured price selectors (never a page-wide regex).
+        if not prices and identity_confirmed and getattr(r, "ps5_source", "direct") == "direct":
+            for selector in p.get("price_selectors", []):
+                for element in soup.select(selector):
+                    raw = element.get("content") or element.get("value") or element.get_text(" ", strip=True)
+                    value = price_value(raw)
+                    if value is not None:
+                        prices.append(value)
+            # Generic semantic price metadata is still scoped to this exact page.
+            if not prices:
+                for selector in ("meta[itemprop='price']", "meta[property='product:price:amount']"):
+                    element = soup.select_one(selector)
+                    if element:
+                        value = price_value(element.get("content"))
+                        if value is not None:
+                            prices.append(value)
 
         negative_structured = any(
             any(x in av for x in ("outofstock", "soldout", "discontinued"))
@@ -128,10 +152,29 @@ def inspect_product(p):
         elif positive_structured and matched_products:
             availability_status = "IN_STOCK"
         else:
+            # Fallback only on the exact retailer page: a clearly labelled,
+            # enabled purchase button is positive evidence. Disabled purchase
+            # buttons are negative evidence. Reader-rendered pages stay UNKNOWN.
             availability_status = "UNKNOWN"
+            if identity_confirmed and getattr(r, "ps5_source", "direct") == "direct":
+                purchase_words = ("añadir al carrito", "añadir a la cesta", "comprar ahora", "comprar")
+                buttons = soup.find_all(["button", "a", "input"])
+                enabled_purchase = []
+                disabled_purchase = []
+                for element in buttons:
+                    label = " ".join([
+                        element.get_text(" ", strip=True),
+                        str(element.get("aria-label", "")),
+                        str(element.get("value", ""))
+                    ]).lower()
+                    if any(word in label for word in purchase_words):
+                        disabled = element.has_attr("disabled") or str(element.get("aria-disabled", "")).lower() == "true"
+                        (disabled_purchase if disabled else enabled_purchase).append(label)
+                if enabled_purchase:
+                    availability_status = "IN_STOCK"
+                elif disabled_purchase:
+                    availability_status = "OUT_OF_STOCK"
 
-        # Price is taken only from the same exact Product entity as availability.
-        # If the retailer does not expose a product-scoped offer, fail closed.
         price = min(prices) if prices else None
         source_status = "direct" if getattr(r, "ps5_source", "direct") == "direct" else "reader-fallback"
         price_status = "READ" if price is not None else "NO_PRICE_DATA"
