@@ -49,7 +49,7 @@ def walk_json(obj):
         for v in obj: yield from walk_json(v)
 
 def fetch(url):
-    """Try the retailer directly; on anti-bot 403, retry through a text-rendering reader."""
+    """Fetch only the retailer's public page; never route through an untrusted proxy."""
     try:
         r = requests.get(url, headers=HEADERS, timeout=(7, 14))
         r.raise_for_status()
@@ -57,19 +57,11 @@ def fetch(url):
         return r
     except requests.HTTPError as e:
         code = e.response.status_code if e.response is not None else "unknown"
-        print(f"DIRECT HTTP ERROR | {code} | {url}")
-        if code != 403:
-            raise
-        reader_url = "https://r.jina.ai/" + url
-        try:
-            r = requests.get(reader_url, headers={"User-Agent": "Mozilla/5.0", "X-Return-Format": "html"}, timeout=(10, 25))
-            r.raise_for_status()
-            r.ps5_source = "reader-fallback"
-            print(f"FALLBACK READER OK | HTTP {r.status_code} | {url}")
-            return r
-        except Exception as fallback_error:
-            print(f"FALLBACK ERROR | {type(fallback_error).__name__} | {fallback_error} | {url}")
-            raise
+        if code == 403:
+            print(f"RETAILER_BLOCKED_403 | The retailer refused this automated request; no proxy bypass attempted | {url}")
+        else:
+            print(f"DIRECT HTTP ERROR | {code} | {url}")
+        raise
 
 def inspect_product(p):
     try:
