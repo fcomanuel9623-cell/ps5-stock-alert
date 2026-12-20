@@ -48,20 +48,33 @@ jobs:
       - name: Crear estado inicial si no existe
         run: test -f data/stock_state.json || echo "{}" > data/stock_state.json
 
-      - name: Detectar chat privado y comprobar stock
+      - name: Comprobar stock y enviar avisos a Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -euo pipefail
           TOKEN="$(printf '%s' "$TELEGRAM_BOT_TOKEN" | tr -d '[:space:]')"
+          CHAT_ID="$(printf '%s' "${TELEGRAM_CHAT_ID:-}" | tr -d '[:space:]')"
           if [ -z "$TOKEN" ]; then echo "Falta TELEGRAM_BOT_TOKEN"; exit 1; fi
-          UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${TOKEN}/getUpdates")"
-          CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // empty) | select(.chat.type == "private") | .chat.id] | last // empty')"
-          if [ -z "$CHAT_ID" ]; then echo "No encuentro el chat privado. Envía /start al bot."; exit 1; fi
-          echo "TELEGRAM_BOT_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-          echo "TELEGRAM_CHAT_ID=$CHAT_ID" >> "$GITHUB_ENV"
+
+          # El chat ID guardado como secreto es la fuente principal.
+          # Solo se intenta descubrir mediante getUpdates si no está configurado.
+          if [ -z "$CHAT_ID" ]; then
+            echo "TELEGRAM_CHAT_ID no configurado; intentando descubrir el chat privado."
+            UPDATES="$(curl --fail-with-body --silent --show-error "https://api.telegram.org/bot${TOKEN}/getUpdates")"
+            CHAT_ID="$(printf '%s' "$UPDATES" | jq -r '[.result[] | (.message // .edited_message // empty) | select(.chat.type == "private") | .chat.id] | last // empty')"
+          fi
+
+          if [ -z "$CHAT_ID" ]; then
+            echo "::error::No se ha encontrado TELEGRAM_CHAT_ID. Configura el secreto TELEGRAM_CHAT_ID en GitHub o envía /start al bot y vuelve a ejecutar."
+            exit 1
+          fi
+
+          echo "Destino de Telegram configurado correctamente."
           export TELEGRAM_BOT_TOKEN="$TOKEN"
           export TELEGRAM_CHAT_ID="$CHAT_ID"
+
           for i in 1 2 3 4; do
             echo "=== Comprobación $i/4 ==="
             python monitor/check_stock.py
